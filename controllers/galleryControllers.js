@@ -106,8 +106,95 @@ const myGallery = async (req, res) => {
     }
 };
 
+// Foto muutmise leht
+const myGalleryEdit = async (req, res) => {
+    let conn;
+
+    try {
+        conn = await mysql.createConnection({
+            host: process.env.DB_HOST,
+            user: process.env.DB_USER,
+            password: process.env.DB_PASS,
+            database: process.env.DB_NAME
+        });
+
+        const sqlReq = "SELECT id, filename, alttext, privacy FROM galleryphotos WHERE id = ? AND userid = ? AND deleted IS NULL";
+
+        const [photos] = await conn.execute(sqlReq, [
+            req.params.id,
+            req.session.userId
+        ]);
+
+        if (photos.length === 0) {
+            return res.redirect("/myGallery");
+        }
+
+        res.render("myGalleryEdit", {photo: photos[0]});
+    }
+    catch (err) {
+        console.log(err);
+        res.status(500).send("Viga foto laadimisel");
+    }
+    finally {
+        if (conn) {
+            await conn.end();
+        }
+    }
+};
+
+// Foto andmete muutmine või kustutamine
+const myGalleryUpdate = async (req, res) => {
+    let conn;
+
+    try {
+        conn = await mysql.createConnection({
+            host: process.env.DB_HOST,
+            user: process.env.DB_USER,
+            password: process.env.DB_PASS,
+            database: process.env.DB_NAME
+        });
+
+        if (req.body.photoDelete) {
+            const sqlReq = "UPDATE galleryphotos SET deleted = NOW() WHERE id = ? AND userid = ? AND deleted IS NULL";
+
+            await conn.execute(sqlReq, [
+                req.params.id,
+                req.session.userId
+            ]);
+        } else {
+            if (req.body.privacyInput !== "1" &&
+                req.body.privacyInput !== "2" &&
+                req.body.privacyInput !== "3") {
+                return res.status(400).send("Vigane privaatsus");
+            }
+
+            const sqlReq = "UPDATE galleryphotos SET privacy = ?, alttext = ? WHERE id = ? AND userid = ? AND deleted IS NULL";
+
+            await conn.execute(sqlReq, [
+                req.body.privacyInput,
+                req.body.altInput,
+                req.params.id,
+                req.session.userId
+            ]);
+        }
+
+        res.redirect("/myGallery");
+    }
+    catch (err) {
+        console.log(err);
+        res.status(500).send("Viga foto andmete muutmisel");
+    }
+    finally {
+        if (conn) {
+            await conn.end();
+        }
+    }
+};
+
 module.exports = {
     galleryHome,
-	galleryPage,
-    myGallery
+    galleryPage,
+    myGallery,
+    myGalleryEdit,
+    myGalleryUpdate
 };

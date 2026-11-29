@@ -1,10 +1,10 @@
+
 <!DOCTYPE html>
 <html lang="et">
 <head>
     <meta charset="utf-8">
     <title>Minu galerii</title>
     <link rel="stylesheet" href="/style/gallery.css">
-    <script src="/script/gallery.js" defer></script>
 </head>
 <body>
     <img src="/pic/veebiprogrammeerimine_2026_TA.png" alt="Veebiprogrammeerimine">
@@ -21,17 +21,7 @@
     </ul>
     <hr>
 
-    <dialog id="modal" class="modalarea">
-        <span id="modalClose" class="modalclose">&times;</span>
-        <div class="modalhorizontal">
-            <div class="modalvertical">
-                <p id="modalCaption"></p>
-                <img id="modalImage"
-                     src="/pic/empty.png"
-                     alt="Galeriipilt">
-            </div>
-        </div>
-    </dialog>
+    <p>Foto muutmiseks vajuta pildile.</p>
 
     <div id="gallery" class="gallery"
          style="display: flex; flex-wrap: wrap; gap: 20px;">
@@ -42,11 +32,12 @@
 
                 <div style="width: 120px; text-align: center;">
 
-                    <img
-                        src="/gallery/thumbs/<%= photo.filename %>"
-                        alt="<%= photo.alttext || 'Galerii foto' %>"
-                        class="thumbs"
-                        data-filename="<%= photo.filename %>">
+                    <a href="/myGallery/edit/<%= photo.id %>">
+                        <img
+                            src="/gallery/thumbs/<%= photo.filename %>"
+                            alt="<%= photo.alttext || 'Galerii foto' %>"
+                            class="thumbs">
+                    </a>
 
                     <p>
                         Privaatsus:
